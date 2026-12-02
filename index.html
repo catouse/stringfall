@@ -3,27 +3,83 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#101212">
   <title>Stringfall · 落剑</title>
   <link rel="icon" href="assets/blade-silver.png">
-  <link rel="stylesheet" href="style.css">
-  <script defer src="motion.js"></script>
+  <link rel="stylesheet" href="challenge.css">
   <script defer src="field.js"></script>
+  <script defer src="challenge.js"></script>
+  <script defer src="arena.js"></script>
   <script defer src="assets/sound-bank.js"></script>
   <script defer src="sound.js"></script>
-  <script defer src="game.js"></script>
+  <script defer src="play.js"></script>
 </head>
 <body>
-  <main class="stage" aria-label="Stringfall 落剑">
-    <canvas width="720" height="1280" role="img" aria-label="旋转的剑在彩弦之间下落、切割、回弹" aria-describedby="instructions"></canvas>
-    <p class="visually-hidden" id="instructions">点击箭头，或按键盘的上下方向键，向对应方向施加助力。每次助力为当前剑身等级基准弹射速度的 10%。</p>
-    <div class="controls" role="group" aria-label="落剑操作">
-      <button class="arrow" type="button" data-direction="-1" aria-label="向上助力 10%" aria-keyshortcuts="ArrowUp" title="向上助力 10%（↑）">↑</button>
-      <button class="arrow" type="button" data-direction="1" aria-label="向下助力 10%" aria-keyshortcuts="ArrowDown" title="向下助力 10%（↓）">↓</button>
-      <button class="replay" type="button" hidden>再玩一次</button>
+  <header class="mast">
+    <span class="brand" lang="en"><i class="brand-mark" aria-hidden="true"></i>STRINGFALL</span>
+    <nav aria-label="游戏模式">
+      <span aria-current="page">断弦挑战</span>
+      <a href="classic.html">原版演示 <span aria-hidden="true">↗</span></a>
+    </nav>
+    <button type="button" id="audio" class="quiet sound" aria-label="音效" aria-pressed="true" title="音效">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="waves" d="M16 8q4 4 0 8m2-11q7 7 0 14"/><path class="mute-mark" d="m16 9 5 6m0-6-5 6"/></svg>
+    </button>
+  </header>
+
+  <main class="game">
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">落剑<span class="title-period" aria-hidden="true"></span></h1>
+      <p id="instructions">剑尖移入亮区时，<span class="key-input">按空格</span><span class="tap-input">点弦阵</span>出剑。<br>击中白心可以贯穿更多弦。</p>
+    </section>
+
+    <section class="instrument" aria-label="弦阵">
+      <div class="instrument-head">
+        <div class="blade-status"><span class="tier-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span id="blade-name">银刃</span><span class="tier-number" id="tier-number">01 / 04</span></div>
+        <button class="quiet pause" id="pause" disabled aria-label="暂停游戏" aria-keyshortcuts="Escape" title="暂停游戏（Esc）">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6v12m8-12v12"/></svg>
+        </button>
+      </div>
+      <div class="viewport">
+        <canvas width="720" height="800" role="img" aria-label="对准弦上亮区的移动剑尖" aria-describedby="instructions"></canvas>
+        <div class="overlay" id="overlay" hidden>
+          <div class="overlay-panel">
+            <h2 id="overlay-title"></h2>
+            <p id="overlay-copy"></p>
+            <button type="button" class="overlay-action" id="overlay-action">继续游戏</button>
+          </div>
+        </div>
+      </div>
+      <div class="legend"><span><i class="zone-icon"></i>命中区</span><span><i class="core-icon"></i>完美区</span>
+        <span class="board-state" id="board-state">待发</span>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="本局战况">
+      <div class="readouts">
+        <div><h2>得分</h2><output id="score" aria-label="得分" aria-live="off">00000</output></div>
+        <div class="life-stat"><h2>剩余机会</h2>
+          <div class="lives" id="lives" role="img" aria-label="剩余 3 次机会"><i></i><i></i><i></i></div>
+        </div>
+      </div>
+      <div class="depth"><label for="depth">断弦进度</label><span><b id="cut-count">0</b> / 327</span></div>
+      <progress id="depth" max="327" value="0">0 / 327</progress>
+    </section>
+
+    <div class="actions">
+      <button id="action" class="primary" type="button" disabled aria-keyshortcuts="Space">
+        <span id="action-label">载入中</span><kbd aria-hidden="true">SPACE</kbd>
+      </button>
+      <details class="rules">
+        <summary>玩法说明</summary>
+        <ul>
+          <li>按空格或点弦阵出剑，剑会沿虚线落下。</li>
+          <li>连续三次击中白心触发共鸣，穿透更多弦。</li>
+          <li>切完 327 根弦即通关，第三次落空会结束本局。</li>
+        </ul>
+      </details>
     </div>
-    <output class="visually-hidden" id="score" aria-label="本次连续切断的弦数" aria-live="off">0</output>
-    <span class="visually-hidden" id="status" role="status"></span>
+    <span class="sr-only" role="status" id="announcement"></span>
     <noscript>请启用 JavaScript 运行游戏。</noscript>
   </main>
 </body>

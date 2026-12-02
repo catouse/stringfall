@@ -20,6 +20,8 @@
   const tierNumber = byId('tier-number');
   const bars = document.querySelectorAll('.tier-bars i');
   const boardState = byId('board-state');
+  const charge = byId('charge');
+  const chargeLights = charge.querySelectorAll('i');
   const names = ['银刃', '金刃', '琥珀刃', '玫瑰刃'];
   const sound = new StringfallSound();
   let run = new StringfallRun();
@@ -44,6 +46,12 @@
 
   function updateControls() {
     const active = run.phase === 'aim' || run.phase === 'strike';
+    charge.hidden = !active || paused;
+    boardState.hidden = !charge.hidden;
+    const resonating = run.phase === 'strike' && lastStrike?.grade === 'resonance';
+    const filled = resonating ? 3 : run.perfectStreak % 3;
+    chargeLights.forEach((light, i) => light.classList.toggle('lit', i < filled));
+    charge.setAttribute('aria-label', '共鸣蓄力 ' + filled + ' / 3');
     pause.disabled = !active || paused;
     action.disabled = paused || (!active && run.phase !== 'ready');
     actionLabel.textContent = paused ? '已暂停' : {

@@ -124,7 +124,7 @@ class StringfallArena {
       this.feedbackX = Math.max(118, Math.min(602, run.x));
       this.feedbackText = lastStrike.grade === 'miss'
         ? (run.x < run.targetX ? '偏左' : '偏右')
-        : { hit: '命中', perfect: '正中', resonance: '共鸣' }[lastStrike.grade];
+        : { hit: '命中', perfect: '正中', resonance: '共鸣' }[lastStrike.grade] + ' · ' + lastStrike.cuts + ' 弦';
     }
     if (!lastStrike) return;
     const age = run.time - lastStrike.time - 0.2;

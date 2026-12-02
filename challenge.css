@@ -108,7 +108,11 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 720 / 800; cur
 .legend > span { display: flex; align-items: center; gap: 6px; }
 .zone-icon { width: 13px; height: 5px; background: var(--acid); }
 .core-icon { width: 8px; height: 6px; background: #fff; }
-.legend .board-state { margin-left: auto; font: inherit; }
+.legend .board-state, .legend .charge { margin-left: auto; font: inherit; }
+.legend .charge { gap: 4px; }
+.charge i { height: 7px; width: 7px; border: 1px solid #838e80; transform: skew(-14deg); }
+.charge i:first-child { margin-left: 3px; }
+.charge i.lit { border-color: var(--acid); background: var(--acid); }
 .overlay { position: absolute; inset: 0; display: grid; place-items: center; background: #090c0be0; }
 .overlay-panel { max-width: 90%; text-align: center; }
 .overlay h2 { color: var(--white); font-weight: 800; font-size: clamp(26px, 4vw, 40px); }

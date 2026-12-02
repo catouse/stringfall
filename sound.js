@@ -7,6 +7,8 @@
   const upgrades = [[4.396, 1.006], [5.447, 1.006], [6.498, 1.006]];
   const finish = [7.549, 2.825];
   const pentatonic = [0, 2, 4, 7, 9];
+  const strikeNotes = { hit: [0], perfect: [0, 7], resonance: [0, 4, 7, 12] };
+  const mutedPluck = [0, 0.18];
 
   window.StringfallSound = class {
     constructor() {
@@ -15,6 +17,7 @@
       this.loading = null;
       this.active = new Set();
       this.cutNote = 0;
+      this.nextCutAt = 0;
     }
 
     unlock() {
@@ -31,10 +34,16 @@
       return this.loading;
     }
 
-    play(event) {
+    play(event, challenge = false) {
       let cue;
       let rate = 1;
       if (event.type === 'cut') {
+        if (challenge) {
+          if (!this.buffer || this.context.state !== 'running') return;
+          const now = this.context.currentTime;
+          if (now < this.nextCutAt) return;
+          this.nextCutAt = now + 0.08;
+        }
         const note = this.cutNote++;
         cue = cuts[Math.min(2, Math.floor(note / pentatonic.length))];
         rate = 2 ** (pentatonic[note % pentatonic.length] / 12);
@@ -47,6 +56,29 @@
         cue = finish;
       }
       if (!cue || !this.buffer || this.context.state !== 'running') return;
+      this.playSample(cue, rate, 0);
+    }
+
+    strike(grade, tier) {
+      if (!this.buffer || this.context.state !== 'running') return;
+      const now = this.context.currentTime;
+      if (grade === 'miss') {
+        this.playSample(mutedPluck, 0.72, now);
+        this.nextCutAt = now + 0.16;
+        return;
+      }
+      const notes = strikeNotes[grade];
+      if (!notes) return;
+      // Give the judgement time to ring before the rapid string cuts join it.
+      const spacing = 0.075;
+      this.nextCutAt = now + (notes.length - 1) * spacing + 0.12;
+      notes.forEach((step, i) => {
+        const rate = 2 ** ((pentatonic[tier] + step) / 12);
+        this.playSample(cuts[0], rate, now + i * spacing);
+      });
+    }
+
+    playSample(cue, rate, when) {
       const voice = this.context.createBufferSource();
       voice.buffer = this.buffer;
       voice.playbackRate.value = rate;
@@ -56,13 +88,14 @@
         voice.disconnect();
         this.active.delete(voice);
       };
-      voice.start(0, cue[0], cue[1]);
+      voice.start(when, cue[0], cue[1]);
     }
 
     stop() {
       for (const voice of this.active) voice.stop();
       this.active.clear();
       this.cutNote = 0;
+      this.nextCutAt = 0;
     }
   };
 })();

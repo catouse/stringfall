@@ -120,6 +120,7 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 720 / 800; cur
 .overlay p { margin: 10px 0 22px; color: #d2d6cf; font-size: 15px; line-height: 1.7; white-space: pre-line; }
 .overlay-action { padding: 11px 27px; min-height: 44px; }
 .overlay p[hidden] + .overlay-action { margin-top: 20px; }
+.game:has(.overlay:not([hidden])) :is(.primary, .board-state) { display: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 
 @media (min-width: 761px) {

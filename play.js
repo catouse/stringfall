@@ -13,6 +13,7 @@
   const overlayCopy = byId('overlay-copy');
   const overlayAction = byId('overlay-action');
   const score = byId('score');
+  const best = byId('best');
   const lives = byId('lives');
   const depth = byId('depth');
   const cutCount = byId('cut-count');
@@ -32,6 +33,43 @@
   let frame = 0;
   let lastFrame = null;
   let finishAt = 0;
+  let activeSince = 0;
+  let playedMs = 0;
+  let resultCopy = '';
+  const recordKey = 'stringfall.challenge.best.v1';
+  let bestScore = 0;
+  let bestSeconds = Infinity;
+
+  function readBest() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(recordKey));
+      if (Number.isSafeInteger(saved?.score)) bestScore = Math.max(bestScore, saved.score);
+      if (Number.isFinite(saved?.seconds) && saved.seconds > 0) bestSeconds = Math.min(bestSeconds, saved.seconds);
+    } catch { /* Keep the in-session record when storage is unavailable. */ }
+  }
+
+  function showBest() {
+    best.hidden = bestScore === 0;
+    best.textContent = '最高 ' + bestScore + (Number.isFinite(bestSeconds) ? ' · 最快 ' + bestSeconds.toFixed(1) + ' 秒' : '');
+  }
+
+  function recordResult() {
+    readBest();
+    const high = run.score > bestScore;
+    bestScore = Math.max(bestScore, run.score);
+    const lines = ['切断 ' + run.cutCount + ' 根弦 · 得分 ' + run.score + (high ? '（新高）' : ''),
+      run.totalStrikes + ' 次出剑，' + run.perfects + ' 次击中白心'];
+    if (run.phase === 'won') {
+      const seconds = Math.round((playedMs + performance.now() - activeSince) / 100) / 10;
+      lines.push('用时 ' + seconds.toFixed(1) + ' 秒' + (seconds < bestSeconds ? ' · 最快通关' : ''));
+      bestSeconds = Math.min(seconds, bestSeconds);
+    }
+    resultCopy = lines.join('\n');
+    try {
+      localStorage.setItem(recordKey, JSON.stringify({ score: bestScore, seconds: Number.isFinite(bestSeconds) ? bestSeconds : null }));
+    } catch { /* The current tab still keeps both records. */ }
+    showBest();
+  }
 
   function updateStats() {
     score.value = String(run.score).padStart(5, '0');
@@ -74,10 +112,7 @@
   }
 
   function endRun() {
-    showOverlay(run.phase === 'won' ? '弦阵已破' : '剑势已尽',
-      '切断 ' + run.cutCount + ' 根弦 · 得分 ' + run.score + '\n' +
-      run.totalStrikes + ' 次出剑，' + run.perfects + ' 次击中白心',
-      '再来一局');
+    showOverlay(run.phase === 'won' ? '弦阵已破' : '剑势已尽', resultCopy, '再来一局');
   }
 
   function tick(now) {
@@ -94,6 +129,7 @@
     if (events.length) updateStats();
     if (before !== run.phase) {
       updateControls();
+      if (run.phase === 'won' || run.phase === 'lost') recordResult();
       if (run.phase === 'won') finishAt = run.time + 1.65;
     }
     arena.draw(run, lastStrike);
@@ -117,6 +153,8 @@
       arena.reset();
     }
     lastStrike = null;
+    activeSince = performance.now();
+    playedMs = 0;
     overlay.hidden = true;
     run.start();
     updateStats();
@@ -147,6 +185,7 @@
   function pauseRun() {
     if (paused || (run.phase !== 'aim' && run.phase !== 'strike')) return;
     paused = true;
+    playedMs += performance.now() - activeSince;
     cancelAnimationFrame(frame);
     frame = 0;
     sound.stop();
@@ -156,6 +195,7 @@
 
   function resume() {
     paused = false;
+    activeSince = performance.now();
     if (soundOn) sound.unlock();
     overlay.hidden = true;
     updateControls();
@@ -206,6 +246,8 @@
     return image.decode().then(() => image);
   }
 
+  readBest();
+  showBest();
   Promise.all(['silver', 'gold', 'amber', 'rose'].map(loadBlade)).then(blades => {
     arena = new StringfallArena(canvas, blades);
     const resize = () => {

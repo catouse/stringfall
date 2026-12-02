@@ -86,6 +86,7 @@ progress::-moz-progress-bar { background: var(--acid); }
 .primary:disabled { background: #abb77b; border-color: #abb77b; }
 .primary kbd { font: 600 10px/1 var(--mono); border: 1px solid #737e37; border-bottom-width: 2px; border-radius: 3px; padding: 4px 5px; letter-spacing: .04em; }
 .rules { margin: 9px 0 0; color: var(--muted); font-size: 13px; }
+.best { float: right; margin-top: 9px; font-size: 12px; line-height: 36px; font-variant-numeric: tabular-nums; color: var(--muted); }
 .rules summary { display: flex; align-items: center; min-height: 36px; cursor: pointer; list-style: none; width: fit-content; }
 .rules summary::-webkit-details-marker { display: none; }
 .rules summary::before { content: "+"; margin-right: 8px; font: 16px/1 var(--mono); }
@@ -150,6 +151,7 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 720 / 800; cur
   .stats progress { margin: 5px 0; align-self: start; }
   .primary { height: 46px; }
   .rules { margin-top: 3px; }
+  .best { margin-top: 3px; }
 }
 @media (pointer: coarse) {
   .key-input { display: none; }

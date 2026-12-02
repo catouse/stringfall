@@ -18,9 +18,10 @@ class StringField {
     [282, '#a568f5', '#cc99f7'],
   ];
 
-  constructor() {
+  constructor(colors = StringField.colors, railColor = '#f2f2f2') {
+    this.railColor = railColor;
     this.inks = Array.from({ length: StringField.count }, (_, row) => {
-      const bank = StringField.colors.findLast(group => row >= group[0]);
+      const bank = colors.findLast(group => row >= group[0]);
       return bank[1 + Math.floor(row / 3) % 2];
     });
     this.reset();
@@ -69,7 +70,7 @@ class StringField {
     });
   }
 
-  updateEffects(state) {
+  updateEffects(state, viewBottom = 1280) {
     const { time, cutCount, x, camera } = state;
     for (let row = this.cutCount; row < cutCount; row++) {
       const y = StringField.firstY + row * StringField.spacing;
@@ -101,7 +102,7 @@ class StringField {
         this.randomState = 1464;
         const colors = ['#ff3757', '#ffae34', '#a1ff3e', '#ffed4c', '#62b2ff', '#b66bfc', '#ff85d7'];
         for (let i = 0; i < 76; i++) {
-          this.scatter(125 + this.random() * 470, camera + 1255 + this.random() * 26,
+          this.scatter(125 + this.random() * 470, camera + Math.min(1280, viewBottom) - 25 + this.random() * 26,
             time, colors[i % colors.length], 'celebration');
         }
       }
@@ -159,8 +160,8 @@ class StringField {
     ctx.stroke();
   }
 
-  draw(ctx, state) {
-    this.updateEffects(state);
+  draw(ctx, state, viewBottom = 1280) {
+    this.updateEffects(state, viewBottom);
     const { camera, x, time, cutCount, contactY } = state;
     const { firstY, spacing, count } = StringField;
     const top = firstY - camera;
@@ -177,7 +178,7 @@ class StringField {
       : 0;
 
     const first = Math.max(0, Math.floor((140 - top) / spacing) - 3);
-    const last = Math.min(count - 1, Math.ceil((1280 - top) / spacing) + 2);
+    const last = Math.min(count - 1, Math.ceil((viewBottom - top) / spacing) + 2);
     const bottom = Math.min(1290, top + (count - 1) * spacing + 133.33);
     ctx.save();
     ctx.beginPath();
@@ -231,6 +232,7 @@ class StringField {
       ctx.arc(660, y, 5, 0, Math.PI * 2);
     }
     ctx.fill();
+    ctx.fillStyle = this.railColor;
     for (const left of [48, 660]) {
       ctx.beginPath();
       ctx.roundRect(left, 130, 12, Math.max(0, bottom - 130), [0, 0, 5, 5]);

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>原版演示 · Stringfall 落剑</title>
+  <link rel="icon" href="assets/blade-silver.png">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="motion.js"></script>
+  <script defer src="field.js"></script>
+  <script defer src="assets/sound-bank.js"></script>
+  <script defer src="sound.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <a class="back-link" href="index.html">← 断弦挑战</a>
+  <main class="stage" aria-label="Stringfall 落剑">
+    <canvas width="720" height="1280" role="img" aria-label="旋转的剑在彩弦之间下落、切割、回弹" aria-describedby="instructions"></canvas>
+    <p class="visually-hidden" id="instructions">点击箭头，或按键盘的上下方向键，向对应方向施加助力。每次助力为当前剑身等级基准弹射速度的 10%。</p>
+    <div class="controls" role="group" aria-label="落剑操作">
+      <button class="arrow" type="button" data-direction="-1" aria-label="向上助力 10%" aria-keyshortcuts="ArrowUp" title="向上助力 10%（↑）">↑</button>
+      <button class="arrow" type="button" data-direction="1" aria-label="向下助力 10%" aria-keyshortcuts="ArrowDown" title="向下助力 10%（↓）">↓</button>
+      <button class="replay" type="button" hidden>再玩一次</button>
+    </div>
+    <output class="visually-hidden" id="score" aria-label="本次连续切断的弦数" aria-live="off">0</output>
+    <span class="visually-hidden" id="status" role="status"></span>
+    <noscript>请启用 JavaScript 运行游戏。</noscript>
+  </main>
+</body>
+</html>

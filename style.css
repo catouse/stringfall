@@ -28,6 +28,23 @@ body {
 
 canvas { display: block; width: 100%; height: 100%; }
 
+.back-link {
+  position: fixed;
+  z-index: 1;
+  top: max(8px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  padding: 12px;
+  color: #c7c6d1;
+  background: #101011;
+  border-radius: 6px;
+  font: 500 14px/20px system-ui, sans-serif;
+  text-decoration: none;
+}
+
+@media (max-aspect-ratio: 4/5), (max-width: 500px) {
+  .back-link { top: auto; bottom: max(6px, env(safe-area-inset-bottom)); }
+}
+
 .controls {
   position: absolute;
   left: calc(100% + 16px);
